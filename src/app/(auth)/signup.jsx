@@ -12,7 +12,8 @@ const SignUp = () => {
   const handleSignUp = async () => {
     try {
 
-      if (email.trim().length > 0 && password.trim().length > 0) {
+      if (email.trim().length > 0 && password.trim().length > 0 && name.trim().length > 0) {
+        await AsyncStorage.setItem("name", name.trim());
         await AsyncStorage.setItem("email", email.trim());
         await AsyncStorage.setItem("password", password.trim());
         router.replace("/(tabs)/home");

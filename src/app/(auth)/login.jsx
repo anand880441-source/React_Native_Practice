@@ -1,5 +1,5 @@
 import { View, Text, TextInput, Pressable, Alert, StyleSheet} from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 
@@ -7,6 +7,19 @@ import { router } from 'expo-router';
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('')
+
+  useEffect(()=>{
+    const autoLoginSession = async() => {
+      const userEmail = await AsyncStorage.getItem("email")
+      const userPassword = await AsyncStorage.getItem("password")
+
+      if (userEmail && userPassword) {
+        router.replace('/home')
+      }
+    }
+
+    autoLoginSession()
+  },[])
 
   const handleLogin = async () => {
     try {
