@@ -1,15 +1,18 @@
-import { View, Text, TextInput, Pressable, Alert, StyleSheet} from 'react-native'
-import React, { useEffect, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+// import { useGoogleAuth } from "@/hooks/useGoogleAuth";
 
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('')
+  // const { signInWithGoogle } = useGoogleAuth();
 
-  useEffect(()=>{
-    const autoLoginSession = async() => {
+  useEffect(() => {
+    const autoLoginSession = async () => {
       const userEmail = await AsyncStorage.getItem("email")
       const userPassword = await AsyncStorage.getItem("password")
 
@@ -19,7 +22,7 @@ const Login = () => {
     }
 
     autoLoginSession()
-  },[])
+  }, [])
 
   const handleLogin = async () => {
     try {
@@ -39,6 +42,17 @@ const Login = () => {
       Alert.alert("ERROR", "Internal server error!!!")
     }
   }
+
+  // const handleGoogleOAuth = async () => {
+  //   try {
+  //     const googleUser = await signInWithGoogle();
+  //     if (googleUser) {
+  //       router.replace('/home');
+  //     }
+  //   } catch (error) {
+  //     Alert.alert("Error", "Google login failed");
+  //   }
+  // };
 
   const handleRegister = async () => {
     router.replace('/signup')
@@ -72,6 +86,18 @@ const Login = () => {
       <Pressable onPress={handleRegister} style={styles.button}>
         <Text style={styles.buttonText}>Create new Account</Text>
       </Pressable>
+
+      <Text>Or continue with</Text>
+
+{/* 
+      <Pressable style={styles.button} onPress={handleGoogleOAuth}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Image source={{ uri: 'https://www.shadcn.io/svg/flat-color-icons-google.svg' }} style={styles.googleIcon} contentFit="contain" />
+          <Text style={styles.googleButtonText}>
+            Continue with Google
+          </Text>
+        </View>
+      </Pressable> */}
     </View>
   )
 }
@@ -123,5 +149,18 @@ const styles = StyleSheet.create({
   registerText: {
     color: "#9ca3af",
     fontSize: 14,
+  },
+  googleIcon: {
+    width: 24,
+    height: 24,
+    marginRight: 10,
+    contentFit: 'contain',
+  },
+  googleButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 });
