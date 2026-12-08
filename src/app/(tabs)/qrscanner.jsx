@@ -2,13 +2,27 @@ import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Clipboard from "expo-clipboard";
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Qrscanner() {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
-  const [result,  setResult] = useState([]);
+  const [result, setResult] = useState([]);
   const [recentRes, setRecentRes] = useState();
+
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const storedHistory = await AsyncStorage.getItem('history');
+        if (storedHistory) {
+          setResult(JSON.parse(storedHistory));
+        }
+      } catch (e) {
+        console.error('Failed to load history', e);
+      }
+    };
+    loadHistory();
+  }, []);
 
   const handleQrScanner = async () => {
     if (!permission?.granted) {
@@ -21,12 +35,13 @@ export default function Qrscanner() {
     setScanned(false);
   };
 
-  const handleBarcodeScanned = async ({data}) => {
+  const handleBarcodeScanned = async ({ data }) => {
     setScanned(true);
-    const history = [data, ...result]
-    setResult(history);
+    const updatedHistory = [data, ...result]
+    setResult(updatedHistory);
     setRecentRes(data);
-    await AsyncStorage.setItem("history", result);
+
+    await AsyncStorage.setItem('history', JSON.stringify(updatedHistory));
   };
 
   const handleCopytext = async () => {
@@ -57,12 +72,12 @@ export default function Qrscanner() {
       </Pressable>
 
       {recentRes &&
-      <View>
-        <Text>Result: {recentRes}</Text>
-        <Pressable style={[styles.button, {backgroundColor:"red"}]} onPress={handleCopytext}>
-          <Text style={[styles.buttonText , {color:"white"}]} >Copy Text</Text>
-        </Pressable> 
-      </View>
+        <View>
+          <Text>Result: {recentRes}</Text>
+          <Pressable style={[styles.button, { backgroundColor: "red" }]} onPress={handleCopytext}>
+            <Text style={[styles.buttonText, { color: "white" }]} >Copy Text</Text>
+          </Pressable>
+        </View>
       }
     </View>
   );

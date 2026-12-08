@@ -1,12 +1,17 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React from 'react'
+import React, { useState } from 'react'
 
 const history = () => {
 
+    const [history, setHistory] = useState();
+
     const handleGetHistory = async() => {
-        
+        const res =  await AsyncStorage.getItem("history")
+        setHistory(res);
     }
+
+    console.log(history);
     
   return (
     <View style={styles.container}>
@@ -14,6 +19,7 @@ const history = () => {
       <Pressable style={styles.button} onPress={handleGetHistory}>
             <Text style={styles.buttonText}>Get Result</Text>
       </Pressable>
+      {history && <Text>{history}</Text>}
     </View>
   )
 }
